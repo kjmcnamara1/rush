@@ -1,0 +1,112 @@
+# Pushing a tag `vX.Y.Z` (or a pre-release `vX.Y.Z-rc.N`) tests and builds rush, creates the
+# GitHub release with archives and SHA256SUMS, then updates the AUR packages rush, rush-bin,
+# and rush-git. The tag must match Cargo.toml.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v5
+      - id: v
+        run: mise run release:meta "$GITHUB_REF_NAME"
+
+  test:
+    needs: meta
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v5
+      - uses: Swatinem/rust-cache@v2
+      - run: mise run test
+      - run: mise run lint
+
+  build:
+    needs: meta
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-22.04 }
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-22.04-arm }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v5
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - run: mise run release:build ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+
+  release:
+    needs: [meta, test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: jdx/mise-action@v5
+      - run: mise run release:assets
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=""
+          [ "${{ needs.meta.outputs.prerelease }}" = true ] && flags=--prerelease
+          gh release create "$GITHUB_REF_NAME" dist/* $flags \
+            --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+
+  # Pushes the PKGBUILDs to the AUR once the release exists (rush-bin downloads its archives).
+  # The action fills in checksums (updpkgsums), regenerates .SRCINFO, and pushes. Skipped for
+  # pre-releases. Needs the AUR_SSH_PRIVATE_KEY secret registered on the maintaining AUR account.
+  aur:
+    needs: [meta, release]
+    if: needs.meta.outputs.prerelease == 'false'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pkgname: [rush, rush-bin, rush-git]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync pkgver to tag
+        run: |
+          ver="${{ needs.meta.outputs.version }}"
+          if [ "${{ matrix.pkgname }}" = "rush-git" ]; then
+            sed -i "s/^pkgver=.*/pkgver=${ver}.r0.g${GITHUB_SHA::7}/" "packaging/aur/${{ matrix.pkgname }}/PKGBUILD"
+          else
+            sed -i "s/^pkgver=.*/pkgver=${ver}/" "packaging/aur/${{ matrix.pkgname }}/PKGBUILD"
+          fi
+      - uses: KSXGitHub/github-actions-deploy-aur@v4.0.0
+        with:
+          pkgname: ${{ matrix.pkgname }}
+          pkgbuild: packaging/aur/${{ matrix.pkgname }}/PKGBUILD
+          ssh_private_key: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          commit_username: github-actions[bot]
+          commit_email: 41898282+github-actions[bot]@users.noreply.github.com
+          commit_message: Update to ${{ github.ref_name }}
+          ssh_keyscan_types: rsa,ecdsa,ed25519
+          updpkgsums: true

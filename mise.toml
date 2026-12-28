@@ -1,0 +1,46 @@
+# `mise install` provides the toolchain. Crates stay in Cargo.toml; a system C compiler
+# (gcc or clang) is also needed, to link and to build ruby-prism.
+[tools]
+rust = { version = "stable", components = "clippy,rustfmt" }
+# rush runs `ruby` for .rb files and for anything its own evaluator doesn't cover.
+ruby = "4.0"
+
+[env]
+PREFIX = "{{ get_env(name='PREFIX', default=env.HOME ~ '/.local') }}"
+
+[tasks.install]
+description = "Install rush to $PREFIX/bin (default: ~/.local/bin)"
+run = "cargo install --locked --path . --root \"$PREFIX\""
+
+[tasks.build]
+description = "Debug build: target/debug/rush"
+run = "cargo build --locked"
+
+[tasks.release]
+description = "Optimized build: target/release/rush"
+run = "cargo build --release --locked"
+
+[tasks.run]
+description = "Build and start rush; arguments after -- go to rush"
+run = "cargo run --quiet --locked --"
+raw = true
+
+[tasks.test]
+description = "Unit tests; an argument filters by name"
+run = "cargo test --locked"
+
+[tasks.lint]
+description = "Clippy on all targets"
+run = "cargo clippy --all-targets --locked"
+
+[tasks."release:meta"]
+description = "Validate a release tag against Cargo.toml and emit version/prerelease"
+run = "packaging/release/meta.sh"
+
+[tasks."release:build"]
+description = "Build, smoke-test, and archive rush for a target triple into dist/"
+run = "packaging/release/build.sh"
+
+[tasks."release:assets"]
+description = "Write SHA256SUMS for release archives in dist/"
+run = "packaging/release/assets.sh"

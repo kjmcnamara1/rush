@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="rush">
+  <defs>
+    <!-- Classic Ruby gemstone reds -->
+    <linearGradient id="ruby-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e52336"/>
+      <stop offset="42%" stop-color="#be1227"/>
+      <stop offset="100%" stop-color="#750a1c"/>
+    </linearGradient>
+
+    <linearGradient id="ruby-edge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fecdd3" stop-opacity="0.68"/>
+      <stop offset="45%" stop-color="#f43f5e" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#4c0519" stop-opacity="0.58"/>
+    </linearGradient>
+
+    <linearGradient id="streak-1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e52336" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#d61c32" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#a80f23" stop-opacity="1"/>
+    </linearGradient>
+
+    <linearGradient id="streak-2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e52336" stop-opacity="0"/>
+      <stop offset="28%" stop-color="#d61c32" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#b81328" stop-opacity="1"/>
+    </linearGradient>
+
+    <linearGradient id="streak-3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d61c32" stop-opacity="0"/>
+      <stop offset="40%" stop-color="#be1227" stop-opacity="0.80"/>
+      <stop offset="100%" stop-color="#8f0c1f" stop-opacity="1"/>
+    </linearGradient>
+
+    <!-- userSpaceOnUse so horizontal <line> renders cleanly in every SVG engine -->
+    <linearGradient id="glyph-fill" gradientUnits="userSpaceOnUse" x1="0" y1="-64" x2="0" y2="64">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#ffe4e6"/>
+    </linearGradient>
+
+    <filter id="drop" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#4c0519" flood-opacity="0.34"/>
+    </filter>
+
+    <filter id="glyph-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#4c0519" flood-opacity="0.45"/>
+    </filter>
+
+    <clipPath id="screen-clip">
+      <rect x="-143" y="-128" width="286" height="256" rx="44" ry="44"/>
+    </clipPath>
+  </defs>
+
+  <!-- Entire icon slanted italic (-14 deg) to convey speed -->
+  <g transform="translate(302, 256) skewX(-14)">
+    <!-- Trailing motion streaks -->
+    <rect x="-252" y="-76" width="84" height="17" rx="8.5" fill="url(#streak-1)"/>
+    <rect x="-272" y="-10" width="104" height="20" rx="10" fill="url(#streak-2)"/>
+    <rect x="-226" y="59" width="58" height="17" rx="8.5" fill="url(#streak-3)"/>
+
+    <!-- Italic rounded terminal body -->
+    <g filter="url(#drop)">
+      <rect x="-143" y="-128" width="286" height="256" rx="44" ry="44" fill="url(#ruby-body)"/>
+
+      <!-- Subtle faceted Ruby sheen clipped inside the terminal -->
+      <g clip-path="url(#screen-clip)">
+        <!-- Upper facet -->
+        <polygon points="-160,-140 96,-140 -14,22 -160,-28" fill="#ffffff" fill-opacity="0.11"/>
+        <!-- Crown edge facet -->
+        <polygon points="-160,-140 -36,-140 -106,-10 -160,-28" fill="#ffffff" fill-opacity="0.06"/>
+        <!-- Lower deep pavilion shadow facet -->
+        <polygon points="160,140 -68,140 34,-12 160,-46" fill="#3f0415" fill-opacity="0.26"/>
+        <!-- Subtle top inner bevel line -->
+        <line x1="-112" y1="-124" x2="112" y2="-124" stroke="#ffe4e6" stroke-opacity="0.36" stroke-width="3" stroke-linecap="round"/>
+      </g>
+
+      <!-- Crisp rim stroke -->
+      <rect x="-141.5" y="-126.5" width="283" height="253" rx="42.5" ry="42.5"
+            fill="none" stroke="url(#ruby-edge)" stroke-width="3"/>
+    </g>
+
+    <!-- Classic >_ prompt glyph -->
+    <g filter="url(#glyph-shadow)" fill="none" stroke="url(#glyph-fill)" stroke-width="32" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="-80,-52 -16,0 -80,52"/>
+      <line x1="16" y1="50" x2="82" y2="50"/>
+    </g>
+  </g>
+</svg>

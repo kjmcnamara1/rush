@@ -1,6 +1,6 @@
 # Pushing a tag `vX.Y.Z` (or a pre-release `vX.Y.Z-rc.N`) tests and builds rush, creates the
-# GitHub release with archives and SHA256SUMS, then updates the AUR packages rush, rush-bin,
-# and rush-git. The tag must match Cargo.toml.
+# GitHub release with archives and SHA256SUMS, then updates the AUR packages rush-sh,
+# rush-sh-bin, and rush-sh-git. The tag must match Cargo.toml.
 name: release
 
 on:
@@ -79,7 +79,7 @@ jobs:
           gh release create "$GITHUB_REF_NAME" dist/* $flags \
             --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
 
-  # Pushes the PKGBUILDs to the AUR once the release exists (rush-bin downloads its archives).
+  # Pushes the PKGBUILDs to the AUR once the release exists (rush-sh-bin downloads its archives).
   # The action fills in checksums (updpkgsums), regenerates .SRCINFO, and pushes. Skipped for
   # pre-releases. Needs the AUR_SSH_PRIVATE_KEY secret registered on the maintaining AUR account.
   aur:
@@ -89,13 +89,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pkgname: [rush, rush-bin, rush-git]
+        pkgname: [rush-sh, rush-sh-bin, rush-sh-git]
     steps:
       - uses: actions/checkout@v4
       - name: Sync pkgver to tag
         run: |
           ver="${{ needs.meta.outputs.version }}"
-          if [ "${{ matrix.pkgname }}" = "rush-git" ]; then
+          if [ "${{ matrix.pkgname }}" = "rush-sh-git" ]; then
             sed -i "s/^pkgver=.*/pkgver=${ver}.r0.g${GITHUB_SHA::7}/" "packaging/aur/${{ matrix.pkgname }}/PKGBUILD"
           else
             sed -i "s/^pkgver=.*/pkgver=${ver}/" "packaging/aur/${{ matrix.pkgname }}/PKGBUILD"

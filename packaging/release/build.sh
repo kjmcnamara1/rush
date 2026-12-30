@@ -20,7 +20,7 @@ rm -rf "${stage:?}/$name"
 mkdir -p "$stage/$name/bin" "$stage/$name/share/icons/hicolor/scalable/apps" dist
 cp "$bin" "$stage/$name/bin/"
 cp assets/rush.svg "$stage/$name/share/icons/hicolor/scalable/apps/rush.svg"
-cp README.md "$stage/$name/"
+cp README.md LICENSE "$stage/$name/"
 cp -R docs "$stage/$name/docs"
 tar czf "dist/$name.tar.gz" -C "$stage" "$name"
 ls -l dist

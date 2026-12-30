@@ -1,24 +1,26 @@
 # Maintainer: Kevin McNamara (github.com/kjmcnamara1)
-pkgname=rush-bin
-_name=rush
+pkgname=rush-sh-bin
+_name=rush-sh
+_repo=rush
 pkgver=0.1.0
 pkgrel=1
 pkgdesc='Fast interactive shell written in Rust with Ruby syntax and fish-like defaults (prebuilt binary)'
 arch=('x86_64' 'aarch64')
 url='https://github.com/kjmcnamara1/rush'
-license=('unknown')
+license=('MIT')
 depends=('gcc-libs' 'glibc' 'ruby')
-provides=("$_name=$pkgver")
-conflicts=("$_name")
-source_x86_64=("$_name-v$pkgver-x86_64-unknown-linux-gnu.tar.gz::$url/releases/download/v$pkgver/$_name-v$pkgver-x86_64-unknown-linux-gnu.tar.gz")
-source_aarch64=("$_name-v$pkgver-aarch64-unknown-linux-gnu.tar.gz::$url/releases/download/v$pkgver/$_name-v$pkgver-aarch64-unknown-linux-gnu.tar.gz")
+provides=("$_name=$pkgver" "$_repo=$pkgver")
+conflicts=("$_name" 'rush' 'rush-shell')
+source_x86_64=("$_repo-v$pkgver-x86_64-unknown-linux-gnu.tar.gz::$url/releases/download/v$pkgver/$_repo-v$pkgver-x86_64-unknown-linux-gnu.tar.gz")
+source_aarch64=("$_repo-v$pkgver-aarch64-unknown-linux-gnu.tar.gz::$url/releases/download/v$pkgver/$_repo-v$pkgver-aarch64-unknown-linux-gnu.tar.gz")
 sha256sums_x86_64=('SKIP')
 sha256sums_aarch64=('SKIP')
 
 package() {
-  cd "$_name-v$pkgver-$CARCH-unknown-linux-gnu"
+  cd "$_repo-v$pkgver-$CARCH-unknown-linux-gnu"
   install -Dm755 bin/rush "$pkgdir/usr/bin/rush"
   install -Dm644 share/icons/hicolor/scalable/apps/rush.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/rush.svg"
   install -Dm644 README.md "$pkgdir/usr/share/doc/rush/README.md"
   install -Dm644 docs/*.md -t "$pkgdir/usr/share/doc/rush/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
